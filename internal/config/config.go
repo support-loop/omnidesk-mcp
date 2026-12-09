@@ -63,12 +63,24 @@ type exampleConfig struct {
 	Example string `koanf:"example"`
 }
 
+// omnideskConfig is the raw form of omnidesk.Config, structured like
+// telegramConfig and mapped to the module-owned type by config.Module.
+// Values are secrets and are never logged.
+type omnideskConfig struct {
+	Domain     string `koanf:"domain"`
+	StaffEmail string `koanf:"staff_email"`
+	APIKey     string `koanf:"api_key"`
+}
+
+// Config is the raw application configuration loaded from env and optional YAML.
 type Config struct {
 	HTTP       http             `koanf:"http"`
 	HTTPClient httpClientConfig `koanf:"http_client"`
 	Telegram   telegramConfig   `koanf:"telegram"`
 	Database   databaseConfig   `koanf:"database"`
 	Cache      cacheConfig      `koanf:"cache"`
+
+	OmniDesk omnideskConfig `koanf:"omnidesk"`
 
 	Example exampleConfig `koanf:"example"`
 }
@@ -116,6 +128,12 @@ func Default() Config {
 		Cache: cacheConfig{
 			URL:           "memory://",
 			SweepInterval: time.Minute,
+		},
+
+		OmniDesk: omnideskConfig{
+			Domain:     "",
+			StaffEmail: "",
+			APIKey:     "",
 		},
 
 		Example: exampleConfig{

@@ -1,14 +1,15 @@
 package config
 
 import (
-	"github.com/capcom6/go-project-template/internal/example"
-	"github.com/capcom6/go-project-template/internal/telegram"
 	"github.com/go-core-fx/cachefx"
 	"github.com/go-core-fx/fiberfx"
 	"github.com/go-core-fx/fiberfx/openapi"
 	"github.com/go-core-fx/httpfx"
 	"github.com/go-core-fx/sqlfx"
 	"github.com/go-core-fx/telegofx"
+	"github.com/support-loop/omnidesk-mcp/internal/example"
+	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/internal/telegram"
 	"go.uber.org/fx"
 )
 
@@ -77,6 +78,13 @@ func Module() fx.Option {
 		fx.Provide(func(cfg Config) example.Config {
 			return example.Config{
 				Example: cfg.Example.Example,
+			}
+		}),
+		fx.Provide(func(cfg Config) omnidesk.Config {
+			return omnidesk.Config{
+				Domain:     cfg.OmniDesk.Domain,
+				StaffEmail: cfg.OmniDesk.StaffEmail,
+				APIKey:     cfg.OmniDesk.APIKey,
 			}
 		}),
 	)

@@ -4,13 +4,6 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/capcom6/go-project-template/internal/bot"
-	"github.com/capcom6/go-project-template/internal/cache"
-	"github.com/capcom6/go-project-template/internal/config"
-	"github.com/capcom6/go-project-template/internal/db"
-	"github.com/capcom6/go-project-template/internal/example"
-	"github.com/capcom6/go-project-template/internal/server"
-	"github.com/capcom6/go-project-template/internal/telegram"
 	"github.com/go-core-fx/bunfx"
 	"github.com/go-core-fx/cachefx"
 	"github.com/go-core-fx/fiberfx"
@@ -21,6 +14,14 @@ import (
 	"github.com/go-core-fx/sqlfx"
 	"github.com/go-core-fx/telegofx"
 	"github.com/go-core-fx/validatorfx"
+	"github.com/support-loop/omnidesk-mcp/internal/bot"
+	"github.com/support-loop/omnidesk-mcp/internal/cache"
+	"github.com/support-loop/omnidesk-mcp/internal/config"
+	"github.com/support-loop/omnidesk-mcp/internal/db"
+	"github.com/support-loop/omnidesk-mcp/internal/example"
+	"github.com/support-loop/omnidesk-mcp/internal/mcpserver"
+	"github.com/support-loop/omnidesk-mcp/internal/server"
+	"github.com/support-loop/omnidesk-mcp/internal/telegram"
 	"github.com/urfave/cli/v3"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
@@ -64,6 +65,7 @@ func run(ctx context.Context, version healthfx.Version) error {
 		// APP MODULES
 		config.Module(),
 		cache.Module(),
+		mcpserver.Module(),
 		telegram.Module(),
 		db.Module(),
 		server.Module(),

@@ -6,9 +6,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/capcom6/go-project-template/internal/commands"
 	"github.com/go-core-fx/healthfx"
 	"github.com/samber/lo"
+	"github.com/support-loop/omnidesk-mcp/internal/commands"
 	"github.com/urfave/cli/v3"
 )
 

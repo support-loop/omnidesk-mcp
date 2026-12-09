@@ -1,10 +1,10 @@
 package bot
 
 import (
-	"github.com/capcom6/go-project-template/internal/bot/handler"
-	"github.com/capcom6/go-project-template/internal/bot/handlers/start"
 	"github.com/go-core-fx/logger"
 	"github.com/go-core-fx/telegofx"
+	"github.com/support-loop/omnidesk-mcp/internal/bot/handler"
+	"github.com/support-loop/omnidesk-mcp/internal/bot/handlers/start"
 	"go.uber.org/fx"
 )
 

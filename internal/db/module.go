@@ -6,11 +6,11 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/capcom6/go-project-template/internal/db/migrations"
 	"github.com/go-core-fx/goosefx"
 	"github.com/go-core-fx/logger"
 	"github.com/go-core-fx/sqlfx"
 	"github.com/pressly/goose/v3/database"
+	"github.com/support-loop/omnidesk-mcp/internal/db/migrations"
 	"github.com/uptrace/bun/dialect/mysqldialect"
 	"github.com/uptrace/bun/schema"
 	"go.uber.org/fx"
