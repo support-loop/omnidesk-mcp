@@ -75,3 +75,19 @@ Observed shape: top-level keys `0` and `total_count`; item key is the entity nam
 - Follow-up: config/DTO/error cleanup tracked on the Tasks board as `PVTI_lAHOAZP-yM4An1nuzhPvZtM`
   (Backlog, P1, M).
 - No secret values anywhere in the file.
+
+## Wave 2 gate F1: live unknown-id behavior
+
+Task: T10 follow-up (finding F1, medium). Documentation-only record: no code changes.
+
+- **FACT (live-verified 2026-12-09):** OmniDesk single-item view endpoints (`kb_category/[id]`,
+  `kb_section/[id]`) return HTTP `400 {"error":"incorrect_id"}` for unknown ids, NOT 404.
+  Docs implied 404.
+- **CURRENT BEHAVIOR:** the T2 taxonomy maps 404 -> `not_found` (httptest-covered per T10
+  acceptance); a live unknown-id instead surfaces as `ErrValidation` with an isError message
+  carrying the API's own text (`validation failed: status 400`). No body-based
+  `incorrect_id` -> `not_found` remap was implemented - it would silently rewrite API semantics.
+- **OPEN OWNER DECISION (recorded, not blocking):** optionally remap live `incorrect_id` to
+  `not_found` for agent ergonomics. Default: no remap; API truth preserved in error text.
+- **Gate F2:** `bin/` handling will be verified by the orchestrator (do not touch `bin/`).
+- No code changes. No secret values.

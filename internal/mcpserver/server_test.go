@@ -100,7 +100,7 @@ func TestImplementationUsesSuppliedVersion(t *testing.T) {
 	t.Parallel()
 
 	version := testVersion()
-	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(version)))
+	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(version, nil)))
 	defer srv.Close()
 
 	init := call(t, http.MethodPost, srv.URL, initializeBody(11), "")
@@ -129,7 +129,7 @@ func TestImplementationUsesSuppliedVersion(t *testing.T) {
 func TestNetHTTPStreamableHTTP(t *testing.T) {
 	t.Parallel()
 
-	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion())))
+	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion(), nil)))
 	defer srv.Close()
 
 	init := call(t, http.MethodPost, srv.URL, initializeBody(1), "")
@@ -191,7 +191,7 @@ func TestNetHTTPStreamableHTTP(t *testing.T) {
 func TestConcurrentClients(t *testing.T) {
 	t.Parallel()
 
-	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion())))
+	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion(), nil)))
 	defer srv.Close()
 
 	const clients = 2
@@ -229,7 +229,7 @@ func TestDelayedResponseSurvives(t *testing.T) {
 	t.Parallel()
 
 	const delay = 2100 * time.Millisecond
-	base := mcpserver.NewHandler(mcpserver.NewServer(testVersion()))
+	base := mcpserver.NewHandler(mcpserver.NewServer(testVersion(), nil))
 	slow := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(delay)
 		base.ServeHTTP(w, r)
@@ -255,7 +255,7 @@ func TestDelayedResponseSurvives(t *testing.T) {
 func TestSDKLocalhostProtection(t *testing.T) {
 	t.Parallel()
 
-	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion())))
+	srv := httptest.NewServer(mcpserver.NewHandler(mcpserver.NewServer(testVersion(), nil)))
 	defer srv.Close()
 
 	resp := call(t, http.MethodPost, srv.URL, initializeBody(7), "evil.example")

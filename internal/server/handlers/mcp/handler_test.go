@@ -49,7 +49,7 @@ func newApp() *fiber.App {
 	app := fiber.New()
 	v1 := app.Group("/api/v1")
 	v1.Use(validation.Middleware)
-	mcphandler.New(mcpserver.NewServer(testVersion())).Register(v1)
+	mcphandler.New(mcpserver.NewServer(testVersion(), nil)).Register(v1)
 
 	return app
 }
@@ -263,7 +263,7 @@ func TestFiberConcurrentClients(t *testing.T) {
 func TestFiberDelayedResponseSurvives(t *testing.T) {
 	t.Parallel()
 
-	base := mcpserver.NewHandler(mcpserver.NewServer(testVersion()))
+	base := mcpserver.NewHandler(mcpserver.NewServer(testVersion(), nil))
 	slow := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		time.Sleep(delayedResponse)
 		base.ServeHTTP(w, r)

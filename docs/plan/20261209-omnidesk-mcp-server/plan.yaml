@@ -4,7 +4,7 @@
 # Dense format. ASCII only. Evidence: context_envelope.json.
 
 plan_id: 20261209-omnidesk-mcp-server
-revision: 8
+revision: 10
 revised_at: "2026-12-09"
 objective: >
   Implement an OmniDesk MCP server in Go following go-project-template structure and
@@ -179,7 +179,7 @@ open_decisions:
     status: pending_ratification
   - id: O3
     question: "Tool surface"
-    resolution: "13 one-per-action tools (KB 9 + cases 4): KB = list_kb_categories, list_kb_sections, list_kb_articles, get_kb_article, get_kb_category, get_kb_section, get_kb_article_hierarchy, create_kb_article, update_kb_article; cases = list_cases, get_case, list_case_messages, add_case_note. list_kb_articles metadata-only; separate list_case_messages with note:true flag. Rejected alternatives (recorded tradeoffs): 'read case with notes' composite and composite-with-pagination-pointer (hide pagination / inflate prompts / stateful cursor); hierarchy composite inside get_kb_article (hides the multi-GET fan-out cost - see O11)."
+    resolution: "13 one-per-action tools (KB 9 + cases 4): KB = list_kb_categories, list_kb_sections, list_kb_articles, get_kb_article, get_kb_category, get_kb_section, get_kb_article_hierarchy, create_kb_article, update_kb_article; cases = list_cases, get_case, list_case_messages, add_case_note. list_kb_articles metadata-only; separate list_case_messages with note:true flag. Rejected alternatives (recorded tradeoffs): 'read case with notes' composite and composite-with-pagination-pointer (hide pagination / inflate prompts / stateful cursor); hierarchy composite inside get_kb_article (hides the multi-GET fan-out cost - see O11). AMENDED by O15 (owner 2026-12-09): applicable tools (get_kb_article, get_kb_article_hierarchy, get_case, list_cases, list_case_messages, list_kb_articles) take a detail input enum concise|detailed (default concise; TWO output structs with Detailed EMBEDDING Concise; default preserves prior behavior); list_kb_articles is content-free by default and includes content only on explicit detail=detailed; list_kb_categories, get_kb_category, get_kb_section stay single-shape (already minimal)."
     status: resolved
   - id: O4
     question: "Input validation"
@@ -224,6 +224,14 @@ open_decisions:
   - id: O14
     question: "Env-key convention for the nested omnidesk config (Option A adjudication of the env-key mismatch)"
     resolution: "Owner decision 2026-12-09: OPTION A - the correct env keys are OMNIDESK__DOMAIN, OMNIDESK__STAFF_EMAIL, OMNIDESK__API_KEY (DOUBLE underscore), matching the telegram-style nesting pattern the owner required (TELEGRAM__PROXY_URL -> telegram.proxy_url; OMNIDESK__DOMAIN -> omnidesk.domain). Context: koanf squash was removed and the repo's nested config pattern adopted (O13); the keys are being renamed in .env now. All single-underscore OMNIDESK_* claims are SUPERSEDED. Values are NEVER recorded anywhere (key names only). Removed test-only keys (OMNIDESK_TEST_CASE_ID, OMNIDESK_WRITABLE_SECTION_IDS) may still exist as unused env entries but are NOT config fields and are never reintroduced as such."
+    status: resolved
+  - id: O15
+    question: "Owner design decisions for the client/wire/tool layers (7 items, all confirmed 2026-12-09)"
+    resolution: "CONFIRMED owner decisions (owner feedback, item by item): (1) query strings are built via a ToQuery() method on query-params structs - never inline in client methods; (2) query-params structs live in dtos.go (wire types); (3) optional query params are pointers and ToQuery omits nil; (4) set* query-building helpers are removed; (5) a first-class ID type (numeric; accepts JSON number or numeric string on unmarshal; marshals to number) replaces list-level unmarshal and applies to all wire id fields - the only non-numeric OmniDesk id (filter_id) is unused, ID stays numeric; O16 amends this item: ID remains on wire DTOs for inbound parsing while tool OUTPUT structs use plain int64 converted at mapping (see O16); (6) detail input enum concise|detailed (default concise) with TWO output structs where Detailed EMBEDS Concise, on get_kb_article, get_kb_article_hierarchy, get_case, list_cases, list_case_messages, list_kb_articles - skipped as already-minimal: list_kb_categories, get_kb_category, get_kb_section; this AMENDS O3 and the earlier one-shape output recommendation (list_kb_articles content-free by default; content only on explicit detail=detailed; default preserves prior behavior); (7) describe DRY via Option A: shared generic taxonomy core in toolerr (omnidesk-free) plus domain-specific context only in domain tool files."
+    status: resolved
+  - id: O16
+    question: "Tool I/O type policy after owner discussion (input pointers, output int64 ids, custom-type home)"
+    resolution: "CONFIRMED owner decisions (2026-12-09). Discussion outcome: owner proposed, orchestrator agreed - the ID type only earns its keep on inbound wire parsing; outputs are presentation-owned. Items: (1) optional tool INPUT fields use pointers (nil = absent; defaults applied on nil; boundary validation nil-checks first; derived schema marks them optional); (2) tool OUTPUT structs use plain int64 for OmniDesk ids (converted from the wire ID type at mapping; JSON byte-identical because ID marshals as a number) - scope: outputs ONLY; tool inputs unchanged (input leniency/strictness is a separate potential follow-up); (3) custom types (ID and any other custom scalars) move to a new internal/omnidesk/types.go - dtos.go keeps structs only (wire DTOs + query structs). Cross-ref: amends O15 item 5 - ID remains on wire DTOs for inbound parsing; outputs are int64 per this decision."
     status: resolved
 
 findings_applied:
@@ -417,7 +425,7 @@ tasks:
       tool boundary before any API call.
     wave: 2
     agent: gem-implementer
-    status: pending
+    status: completed
     covers: ["kb-read", "first-real-tool", "pagination", "tool-boundary-validation"]
     deps: [T1, T2]
     dependencies: [T1, T2]
@@ -465,7 +473,7 @@ tasks:
       boolean so notes are distinguishable inline (note=true rows ARE the notes).
     wave: 2
     agent: gem-implementer
-    status: pending
+    status: completed
     covers: ["cases-read", "notes-inline", "pagination", "tool-boundary-validation"]
     deps: [T1, T2]
     dependencies: [T1, T2]
@@ -514,7 +522,7 @@ tasks:
       tool boundary (positive int ids); 404 -> not_found via the T2 core mapping.
     wave: 2
     agent: gem-implementer
-    status: pending
+    status: completed
     covers: ["kb-single-item-read", "kb-detail-tools"]
     deps: [T2]
     dependencies: [T2]
@@ -565,7 +573,7 @@ tasks:
       both via conflicts_with - owner directive keeps this task in wave 2 with deps=[T2]).
     wave: 2
     agent: gem-implementer
-    status: pending
+    status: completed
     covers: ["kb-hierarchy", "article-section-category-chain"]
     deps: [T2]
     dependencies: [T2]
