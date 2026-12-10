@@ -11,7 +11,6 @@ import (
 	"github.com/support-loop/omnidesk-mcp/internal/server/docs"
 	"github.com/support-loop/omnidesk-mcp/internal/server/handlers/example"
 	mcphandler "github.com/support-loop/omnidesk-mcp/internal/server/handlers/mcp"
-	"github.com/support-loop/omnidesk-mcp/internal/server/handlers/webhook"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )
@@ -39,7 +38,6 @@ func Module() fx.Option {
 
 		fx.Provide(
 			fx.Annotate(example.New, fx.ResultTags(`group:"handlers"`)),
-			fx.Annotate(webhook.New, fx.ResultTags(`group:"handlers"`)),
 			fx.Annotate(mcphandler.New, fx.ResultTags(`group:"handlers"`)),
 			fx.Private,
 		),
