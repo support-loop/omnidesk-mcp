@@ -14,6 +14,7 @@ import (
 	"github.com/support-loop/omnidesk-mcp/internal/config"
 	"github.com/support-loop/omnidesk-mcp/internal/example"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver"
+	"github.com/support-loop/omnidesk-mcp/internal/omnideskfx"
 	"github.com/support-loop/omnidesk-mcp/internal/server"
 	"github.com/urfave/cli/v3"
 	"go.uber.org/fx"
@@ -63,6 +64,7 @@ func run(ctx context.Context, version healthfx.Version) error {
 		//
 		// BUSINESS MODULES
 		fx.Supply(version),
+		omnideskfx.Module(),
 		example.Module(true),
 
 		fx.Invoke(func(lc fx.Lifecycle, logger *zap.Logger) {

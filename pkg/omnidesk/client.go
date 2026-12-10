@@ -66,7 +66,7 @@ func AsRateLimit(err error) (RateLimitInfo, bool) {
 // ListEntities decodes an entity-name-keyed list envelope for any entity type.
 func ListEntities[T any](ctx context.Context, c *Client, path, entity string) (ListResult[T], error) {
 	var raw json.RawMessage
-	info, err := c.do(ctx, http.MethodGet, path, nil, &raw)
+	info, err := c.doGet(ctx, path, &raw)
 	if err != nil {
 		return ListResult[T]{}, err
 	}
@@ -94,6 +94,12 @@ func (c *Client) do(ctx context.Context, method, path string, payload, response 
 	}
 
 	return info, classify(err, info)
+}
+
+// doGet issues a GET through do. Read paths share it so the verb-taking do
+// keeps its method parameter available for future non-GET requests.
+func (c *Client) doGet(ctx context.Context, path string, response any) (RateLimitInfo, error) {
+	return c.do(ctx, http.MethodGet, path, nil, response)
 }
 
 func classify(err error, info RateLimitInfo) error {
@@ -165,6 +171,12 @@ func decodeEntityList[T any](data []byte, entity string) ([]T, int, error) {
 	}
 	sort.Strings(keys)
 
+	// OmniDesk answers with a bare {} (or only total_count) when a filtered
+	// list matches nothing; that is an empty page, not an envelope error.
+	if len(keys) == 0 {
+		return []T{}, total, nil
+	}
+
 	items := make([]T, 0)
 	found := false
 	for _, key := range keys {
@@ -179,9 +191,9 @@ func decodeEntityList[T any](data []byte, entity string) ([]T, int, error) {
 		}
 		found = true
 
-		var part []T
-		if err := json.Unmarshal(raw, &part); err != nil {
-			return nil, 0, fmt.Errorf("%w: %w", ErrEnvelope, err)
+		part, err := decodeEntityPage[T](raw, entity)
+		if err != nil {
+			return nil, 0, err
 		}
 		items = append(items, part...)
 	}
@@ -191,6 +203,43 @@ func decodeEntityList[T any](data []byte, entity string) ([]T, int, error) {
 	}
 
 	return items, total, nil
+}
+
+func decodeEntityPage[T any](raw json.RawMessage, entity string) ([]T, error) {
+	var list []T
+	if err := json.Unmarshal(raw, &list); err == nil {
+		return list, nil
+	}
+
+	// Some list endpoints key each numbered entry by a single object instead
+	// of an array (cases and messages); accept both shapes.
+	var single T
+	if err := json.Unmarshal(raw, &single); err != nil {
+		return nil, fmt.Errorf("%w: entity %q: %w", ErrEnvelope, entity, err)
+	}
+
+	return []T{single}, nil
+}
+
+func decodeSingleEntity[T any](data []byte, entity string) (T, error) {
+	var zero T
+
+	var root map[string]json.RawMessage
+	if err := json.Unmarshal(data, &root); err != nil {
+		return zero, fmt.Errorf("%w: %w", ErrEnvelope, err)
+	}
+
+	raw, ok := root[entity]
+	if !ok {
+		return zero, fmt.Errorf("%w: entity %q missing", ErrEnvelope, entity)
+	}
+
+	var result T
+	if err := json.Unmarshal(raw, &result); err != nil {
+		return zero, fmt.Errorf("%w: %w", ErrEnvelope, err)
+	}
+
+	return result, nil
 }
 
 func parseIntRaw(raw json.RawMessage) int {

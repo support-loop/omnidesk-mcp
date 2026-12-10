@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 const secretMarker = "SECRET_MARKER_NEVER_LOG"
