@@ -1,10 +1,10 @@
 package example
 
 import (
-	appcache "github.com/capcom6/go-project-template/internal/cache"
 	"github.com/go-core-fx/cachefx/cache"
 	"github.com/go-core-fx/fxutil"
 	"github.com/go-core-fx/logger"
+	appcache "github.com/support-loop/omnidesk-mcp/internal/cache"
 	"go.uber.org/fx"
 )
 

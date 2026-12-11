@@ -1,11 +1,11 @@
 package example
 
 import (
-	"github.com/capcom6/go-project-template/internal/example"
 	"github.com/go-core-fx/fiberfx/handler"
 	"github.com/go-core-fx/fiberfx/validation"
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
+	"github.com/support-loop/omnidesk-mcp/internal/example"
 )
 
 // Handler exposes example endpoints over HTTP.
