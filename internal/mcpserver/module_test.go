@@ -6,7 +6,8 @@ import (
 
 	"github.com/go-core-fx/healthfx"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	omnideskfx "github.com/support-loop/omnidesk-mcp/internal/omnideskfx"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 	"go.uber.org/fx"
 	"go.uber.org/zap"
 )
@@ -29,7 +30,7 @@ func TestModuleProvidesServer(t *testing.T) {
 			APIKey:     "test-key",
 		}),
 		fx.Provide(func() *http.Client { return http.DefaultClient }),
-		omnidesk.Module(),
+		omnideskfx.Module(),
 		mcpserver.Module(),
 		fx.Invoke(func(*mcpserver.Server) {}),
 	)

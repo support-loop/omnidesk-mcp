@@ -6,7 +6,7 @@ import (
 	"github.com/go-core-fx/fiberfx/openapi"
 	"github.com/go-core-fx/httpfx"
 	"github.com/support-loop/omnidesk-mcp/internal/example"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 	"go.uber.org/fx"
 )
 

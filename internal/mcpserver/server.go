@@ -9,7 +9,12 @@ import (
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
 )
 
-const implementationName = "omnidesk-mcp"
+const (
+	implementationName        = "omnidesk-mcp"
+	implementationTitle       = "OmniDesk MCP"
+	implementationDescription = "OmniDesk support-desk MCP server - knowledge base + cases"
+	implementationWebsiteURL  = "https://github.com/support-loop/omnidesk-mcp"
+)
 
 // Server is the MVP MCP server; tools arrive from the mcp_tools Fx group.
 type Server struct {
@@ -22,10 +27,10 @@ type Server struct {
 func NewServer(version healthfx.Version, tools []tool.Tool) *Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:        implementationName,
-		Title:       "",
-		Description: "",
+		Title:       implementationTitle,
+		Description: implementationDescription,
 		Version:     version.Version,
-		WebsiteURL:  "",
+		WebsiteURL:  implementationWebsiteURL,
 		Icons:       nil,
 	}, nil)
 

@@ -6,12 +6,16 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/toolerr"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
+
+// caseDetailMessagesLimit bounds the messages page embedded in detail=detailed.
+// Agents page further via list_case_messages.
+const caseDetailMessagesLimit = 20
 
 type getCaseInput struct {
 	CaseID int64   `json:"case_id"          jsonschema:"numeric case identifier from list_cases"`
-	Detail *string `json:"detail,omitempty" jsonschema:"output detail: concise (default) or detailed; detailed adds custom_fields, labels and rating fields"`
+	Detail *string `json:"detail,omitempty" jsonschema:"output detail: concise (default) or detailed; detailed adds custom_fields, labels, rating fields and the first 20 messages"`
 }
 
 // getCaseConcise is the light single-case shape (default detail).
@@ -49,24 +53,41 @@ type getCaseDetailed struct {
 	RatedStaffID   int64          `json:"rated_staff_id,omitempty"   jsonschema:"staff id that received the rating"`
 }
 
+// caseDetailMessageRow is one message embedded in detail=detailed get_case.
+type caseDetailMessageRow struct {
+	MessageID   int64  `json:"message_id"   jsonschema:"numeric message identifier"`
+	UserID      int64  `json:"user_id"      jsonschema:"requester user id, 0 for staff messages"`
+	StaffID     int64  `json:"staff_id"     jsonschema:"staff id, 0 for requester messages"`
+	Content     string `json:"content"      jsonschema:"plain-text message body"`
+	ContentHTML string `json:"content_html" jsonschema:"HTML message body"`
+	Note        bool   `json:"note"         jsonschema:"true for internal notes; note rows are the case notes"`
+	CreatedAt   string `json:"created_at"   jsonschema:"creation time"`
+}
+
 type getCaseConciseOutput struct {
 	Case getCaseConcise `json:"case" jsonschema:"the requested case without heavy fields"`
 }
 
+// getCaseDetailedOutput embeds the concise case shape via getCaseDetailed and
+// adds the bounded messages list (page 1, limit 20, order asc).
 type getCaseDetailedOutput struct {
-	Case getCaseDetailed `json:"case" jsonschema:"the requested case including custom_fields and labels"`
+	Case               getCaseDetailed        `json:"case"                 jsonschema:"the requested case including custom_fields and labels"`
+	Messages           []caseDetailMessageRow `json:"messages"             jsonschema:"first page of messages, oldest first, up to 20 rows"`
+	MessagesTotalCount int                    `json:"messages_total_count" jsonschema:"total messages on the case before pagination"`
 }
 
 func (t *Tool) registerGetCase(server *mcp.Server) {
 	const title = "Get case"
 
-	mcp.AddTool(server, &mcp.Tool{
+	tool.AddTool(server, &mcp.Tool{
 		Meta:        nil,
 		Annotations: tool.ReadOnlyAnnotations(title),
 		Description: "Get one OmniDesk support case by case_id. " +
-			"detail=concise (default) returns identity, status and timestamps; detail=detailed adds " +
-			"custom_fields, labels, locked_labels, rating and delivery fields. " +
-			"case_id comes from list_cases; use list_case_messages for the conversation including notes.",
+			"detail=concise (default, 1 API read) returns identity, status and timestamps; " +
+			"detail=detailed (2 API reads) adds custom_fields, labels, locked_labels, rating and " +
+			"delivery fields plus the first 20 messages (page=1, order=asc, oldest first) with " +
+			"messages_total_count - use list_case_messages to page beyond the first 20. " +
+			"case_id comes from list_cases.",
 		InputSchema:  nil,
 		Name:         "get_case",
 		OutputSchema: nil,
@@ -106,8 +127,37 @@ func (t *Tool) handleGetCase(
 		ClosedAt:   item.ClosedAt,
 		UpdatedAt:  item.UpdatedAt,
 	}
-	if tool.IsDetailed(in.Detail) {
-		return nil, getCaseDetailedOutput{Case: getCaseDetailed{
+	if !tool.IsDetailed(in.Detail) {
+		return nil, getCaseConciseOutput{Case: concise}, nil
+	}
+
+	page := 1
+	limit := caseDetailMessagesLimit
+	order := orderAsc
+	msgs, err := t.client.ListCaseMessages(ctx, omnidesk.ID(in.CaseID), omnidesk.MessageListQuery{
+		Page:  &page,
+		Limit: &limit,
+		Order: &order,
+	})
+	if err != nil {
+		return toolerr.Error(describe(err)), nil, nil
+	}
+
+	rows := make([]caseDetailMessageRow, 0, len(msgs.Items))
+	for _, m := range msgs.Items {
+		rows = append(rows, caseDetailMessageRow{
+			MessageID:   int64(m.MessageID),
+			UserID:      int64(m.UserID),
+			StaffID:     int64(m.StaffID),
+			Content:     m.Content,
+			ContentHTML: m.ContentHTML,
+			Note:        m.Note,
+			CreatedAt:   m.CreatedAt,
+		})
+	}
+
+	return nil, getCaseDetailedOutput{
+		Case: getCaseDetailed{
 			getCaseConcise: concise,
 			ChannelSource:  item.ChannelSource,
 			Recipient:      item.Recipient,
@@ -122,8 +172,8 @@ func (t *Tool) handleGetCase(
 			Rating:         item.Rating,
 			RatingComment:  item.RatingComment,
 			RatedStaffID:   int64(item.RatedStaffID),
-		}}, nil
-	}
-
-	return nil, getCaseConciseOutput{Case: concise}, nil
+		},
+		Messages:           rows,
+		MessagesTotalCount: msgs.Total,
+	}, nil
 }

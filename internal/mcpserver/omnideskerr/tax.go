@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/toolerr"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 // Taxonomy returns the OmniDesk sentinel mapping for toolerr.Describe.

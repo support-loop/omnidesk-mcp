@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 func TestResolveArticleHierarchyChainCountAndDedup(t *testing.T) {

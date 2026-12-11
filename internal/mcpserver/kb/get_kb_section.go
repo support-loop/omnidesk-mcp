@@ -6,7 +6,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/toolerr"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 type getKBSectionInput struct {
@@ -20,7 +20,7 @@ type getKBSectionOutput struct {
 func (t *Tool) registerGetKBSection(server *mcp.Server) {
 	const title = "Get KB section"
 
-	mcp.AddTool(server, &mcp.Tool{
+	tool.AddTool(server, &mcp.Tool{
 		Meta:        nil,
 		Annotations: tool.ReadOnlyAnnotations(title),
 		Description: "Get one OmniDesk knowledge-base section by section_id with full fields " +

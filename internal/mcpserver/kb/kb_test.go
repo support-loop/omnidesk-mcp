@@ -12,7 +12,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/kb"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 type listCategoriesWire struct {

@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 // TestResolveArticleHierarchyLive is a read-only live probe for T11.

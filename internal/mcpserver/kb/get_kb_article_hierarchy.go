@@ -7,7 +7,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/toolerr"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 type getKBArticleHierarchyInput struct {
@@ -30,7 +30,7 @@ type getKBArticleHierarchyDetailedOutput struct {
 func (t *Tool) registerGetKBArticleHierarchy(server *mcp.Server) {
 	const title = "Get KB article hierarchy"
 
-	mcp.AddTool(server, &mcp.Tool{
+	tool.AddTool(server, &mcp.Tool{
 		Meta:        nil,
 		Annotations: tool.ReadOnlyAnnotations(title),
 		Description: "Resolve the OmniDesk knowledge-base hierarchy for one article: " +

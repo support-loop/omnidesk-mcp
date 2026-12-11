@@ -12,7 +12,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/cases"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 type listCasesWire struct {
@@ -345,6 +345,72 @@ func TestGetCaseValidationAndHappyPath(t *testing.T) {
 		}
 		if out.Case.GroupID != 44 || out.Case.CaseNumber != "664-1" {
 			t.Fatalf("case = %+v", out.Case)
+		}
+	})
+
+	t.Run("detailed issues two gets with bounded messages", func(t *testing.T) {
+		t.Parallel()
+
+		client, calls := newBackend(t, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			switch r.URL.Path {
+			case "/api/cases/2000.json":
+				_, _ = w.Write([]byte(
+					`{"case":{"case_id":2000,"case_number":"664-1","subject":"Help",` +
+						`"status":"closed","priority":"normal","channel":"email","user_id":123,` +
+						`"staff_id":22,"group_id":44,"created_at":"Mon, 05 May 2014 00:15:17 +0300",` +
+						`"closed_at":"-","updated_at":"Tue, 23 Dec 2014 10:55:23 +0200"}}`))
+			case "/api/cases/2000/messages.json":
+				q := r.URL.Query()
+				if q.Get("page") != "1" || q.Get("limit") != "20" || q.Get("order") != "asc" {
+					t.Errorf("messages query = %q, want page=1&limit=20&order=asc", r.URL.RawQuery)
+				}
+				_, _ = w.Write([]byte(
+					`{"0":{"message":{"message_id":10,"user_id":123,"staff_id":0,` +
+						`"content":"hello","content_html":"<p>hello</p>","note":false,` +
+						`"created_at":"Mon, 05 May 2014 00:15:17 +0300"}},` +
+						`"total_count":3}`))
+			default:
+				t.Errorf("unexpected path %s", r.URL.Path)
+				w.WriteHeader(http.StatusNotFound)
+			}
+		})
+
+		result := callTool(t, cases.New(client), "get_case",
+			map[string]any{"case_id": 2000, "detail": "detailed"})
+		if result.IsError {
+			t.Fatalf("unexpected error: %s", toolErrorText(t, result))
+		}
+		if got := calls.Load(); got != 2 {
+			t.Fatalf("HTTP calls = %d, want 2 (case + messages)", got)
+		}
+
+		var out struct {
+			Case struct {
+				CaseID int64 `json:"case_id"`
+			} `json:"case"`
+			Messages []struct {
+				MessageID int64  `json:"message_id"`
+				Content   string `json:"content"`
+				Note      bool   `json:"note"`
+			} `json:"messages"`
+			MessagesTotalCount int `json:"messages_total_count"`
+		}
+		raw, marshalErr := json.Marshal(result.StructuredContent)
+		if marshalErr != nil {
+			t.Fatalf("marshal: %v", marshalErr)
+		}
+		if unmarshalErr := json.Unmarshal(raw, &out); unmarshalErr != nil {
+			t.Fatalf("unmarshal: %v (%s)", unmarshalErr, raw)
+		}
+		if out.Case.CaseID != 2000 {
+			t.Fatalf("case_id = %d", out.Case.CaseID)
+		}
+		if len(out.Messages) != 1 || out.Messages[0].MessageID != 10 || out.Messages[0].Note {
+			t.Fatalf("messages = %+v", out.Messages)
+		}
+		if out.MessagesTotalCount != 3 {
+			t.Fatalf("messages_total_count = %d, want 3", out.MessagesTotalCount)
 		}
 	})
 

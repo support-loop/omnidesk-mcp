@@ -6,7 +6,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/tool"
 	"github.com/support-loop/omnidesk-mcp/internal/mcpserver/toolerr"
-	"github.com/support-loop/omnidesk-mcp/internal/omnidesk"
+	"github.com/support-loop/omnidesk-mcp/pkg/omnidesk"
 )
 
 const (
@@ -88,7 +88,7 @@ type listCasesDetailedOutput struct {
 func (t *Tool) registerListCases(server *mcp.Server) {
 	const title = "List cases"
 
-	mcp.AddTool(server, &mcp.Tool{
+	tool.AddTool(server, &mcp.Tool{
 		Meta:        nil,
 		Annotations: tool.ReadOnlyAnnotations(title),
 		Description: "List OmniDesk support cases (tickets) with optional filters by status, requester email, " +
