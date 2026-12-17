@@ -52,6 +52,17 @@ func TestMiddlewareRecordsToolCall(t *testing.T) {
 	if got := counterValue(t, "mcp_tool_calls_total", "echo", "ok"); got < 1 {
 		t.Fatalf("mcp_tool_calls_total{tool=echo,outcome=ok} = %v, want >= 1", got)
 	}
+
+	// An unknown tool never reaches a registered handler. The SDK returns a
+	// typed-nil *CallToolResult boxed in a non-nil Result interface, so the
+	// client-supplied name must not become a new metric label series.
+	_, err = clientSession.CallTool(context.Background(), &mcp.CallToolParams{Name: "does-not-exist"})
+	if err == nil {
+		t.Fatal("expected unknown tool error")
+	}
+	if got := counterValue(t, "mcp_tool_calls_total", "does-not-exist", "error"); got != 0 {
+		t.Fatalf("unknown tool recorded mcp_tool_calls_total = %v, want 0", got)
+	}
 }
 
 // counterValue reads the counter sample matching toolName and outcome from the

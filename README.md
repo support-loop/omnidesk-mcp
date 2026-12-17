@@ -145,6 +145,8 @@ go run . --version                  # print version
 
 Default server address is `127.0.0.1:3000`.
 
+`serve` requires the OmniDesk settings listed under Configuration; without them the MCP tool graph fails to build and startup aborts with `base URL must be absolute`.
+
 Helpful endpoints:
 
 * Health endpoints (via `healthfx`), typically under `/health`.
@@ -157,6 +159,7 @@ Configuration:
   ```sh
   export CONFIG_PATH=./config.local.yaml
   ```
+* OmniDesk is configured via `omnidesk.domain`, `omnidesk.staff_email` and `omnidesk.api_key` (env: `OMNIDESK__DOMAIN`, `OMNIDESK__STAFF_EMAIL`, `OMNIDESK__API_KEY`). All three are required to start `serve`; `omnidesk.domain` must be an absolute URL such as `https://example.omnidesk.ru`.
 * Telegram is configured via the app config: `telegram.token` is required to use bot handlers, `telegram.proxy_url` (SOCKS5) routes API traffic, `telegram.timeout` bounds each request, and `telegram.mode` selects polling (default) or webhook.
 * The app-wide default HTTP client is configured via `http_client` (`proxy_url`, `bypass`, `timeout`, `max_idle_conns`, `max_idle_conns_per_host`, `idle_conn_timeout`, `tls.*`); unset/zero values inherit the standard library defaults. The bot's own `telegram.proxy_url`/`telegram.timeout` always override it for bot API traffic, so only the idle-pool and TLS settings are shared with the bot client.
 * Webhook mode: `POST /api/v1/webhook` is mounted in every mode and answers 500 while no webhook handler is ready (polling). Register the endpoint with the Bot API once — this template ships no CLI helper for it:

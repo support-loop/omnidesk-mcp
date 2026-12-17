@@ -3,6 +3,7 @@ package omnidesk_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -74,6 +75,37 @@ func TestListEntitiesIsKeyedByEntityName(t *testing.T) {
 		context.Background(), client, "list.json", "kb_section",
 	); !errors.Is(err, omnidesk.ErrEnvelope) {
 		t.Fatal("missing entity must map to ErrEnvelope")
+	}
+}
+
+func TestListEntitiesOrdersNumberedKeysNumerically(t *testing.T) {
+	t.Parallel()
+
+	var body strings.Builder
+	body.WriteString(`{"total_count":12`)
+	for i := range 12 {
+		fmt.Fprintf(&body, `,"%d":{"kb_category":[{"category_id":%d}]}`, i, i)
+	}
+	body.WriteString(`}`)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		writeJSON(w, http.StatusOK, body.String())
+	}))
+	defer srv.Close()
+
+	client := newTestClient(t, srv.URL)
+	res, err := omnidesk.ListEntities[omnidesk.KBCategory](
+		context.Background(), client, "list.json", "kb_category",
+	)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(res.Items) != 12 {
+		t.Fatalf("items = %d, want 12", len(res.Items))
+	}
+	for i, item := range res.Items {
+		if item.CategoryID != omnidesk.ID(i) {
+			t.Fatalf("items[%d].CategoryID = %d, want %d", i, item.CategoryID, i)
+		}
 	}
 }
 

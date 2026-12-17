@@ -169,7 +169,7 @@ func decodeEntityList[T any](data []byte, entity string) ([]T, int, error) {
 			keys = append(keys, key)
 		}
 	}
-	sort.Strings(keys)
+	sort.Slice(keys, func(i, j int) bool { return keyLess(keys[i], keys[j]) })
 
 	// OmniDesk answers with a bare {} (or only total_count) when a filtered
 	// list matches nothing; that is an empty page, not an envelope error.
@@ -219,6 +219,24 @@ func decodeEntityPage[T any](raw json.RawMessage, entity string) ([]T, error) {
 	}
 
 	return []T{single}, nil
+}
+
+// keyLess orders list-envelope keys: numeric row indices compare by value so
+// "10" follows "9" rather than lexicographically; non-numeric keys stay in
+// lexicographic order and sort after numeric ones.
+func keyLess(a, b string) bool {
+	numA, errA := strconv.Atoi(a)
+	numB, errB := strconv.Atoi(b)
+	switch {
+	case errA != nil && errB != nil:
+		return a < b
+	case errA != nil:
+		return false
+	case errB != nil:
+		return true
+	default:
+		return numA < numB
+	}
 }
 
 func decodeSingleEntity[T any](data []byte, entity string) (T, error) {

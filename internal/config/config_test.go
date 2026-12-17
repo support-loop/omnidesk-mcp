@@ -28,17 +28,19 @@ func TestNewLoadsOmnideskKeys(t *testing.T) {
 	}
 }
 
-func TestNewWithoutOptionalOmnideskKeys(t *testing.T) {
+// Config loading tolerates empty OmniDesk values so env/YAML parsing never
+// fails; the serve graph still requires them at startup (see README).
+func TestNewWithoutOmnideskKeys(t *testing.T) {
 	t.Setenv("OMNIDESK__DOMAIN", "")
 	t.Setenv("OMNIDESK__STAFF_EMAIL", "")
 	t.Setenv("OMNIDESK__API_KEY", "")
 
 	cfg, err := config.New()
 	if err != nil {
-		t.Fatalf("missing optional keys must not block startup: %v", err)
+		t.Fatalf("missing OmniDesk keys must not fail config load: %v", err)
 	}
 	if cfg.OmniDesk.Domain != "" || cfg.OmniDesk.StaffEmail != "" || cfg.OmniDesk.APIKey != "" {
-		t.Error("missing runtime keys must stay empty")
+		t.Error("missing OmniDesk keys must stay empty")
 	}
 }
 

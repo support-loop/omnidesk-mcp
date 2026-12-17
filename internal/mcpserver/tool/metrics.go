@@ -74,9 +74,11 @@ func (m *Metrics) Middleware() mcp.Middleware {
 			start := time.Now()
 			result, err := next(ctx, method, req)
 			// A nil result means the call never reached a registered tool (unknown
-			// tool or protocol error). Skipping it keeps label cardinality bounded
+			// tool or protocol error). The SDK boxes a typed-nil *CallToolResult in
+			// a non-nil Result interface, so both the interface and the concrete
+			// pointer must be checked. Skipping it keeps label cardinality bounded
 			// to known tool names instead of client-supplied ones.
-			if result == nil {
+			if callResult, isCall := result.(*mcp.CallToolResult); result == nil || (isCall && callResult == nil) {
 				return result, err
 			}
 			outcome := "ok"
