@@ -78,7 +78,7 @@ Requests authenticate to OmniDesk with HTTP Basic auth built from a staff email 
 * Case filters: status (`open`/`waiting`/`closed`), requester email, subject, `created_at` range, and sort order.
 * Knowledge-base full-text search (minimum 3 characters) with OmniDesk match operators, optional section filter.
 * Pagination on every list tool (`limit` 1–100, `page` ≥ 1; case pages up to 500).
-* Two detail modes on every read tool: `concise` (default) and `detailed` (adds custom fields, labels, rating, HTML content, embedded messages).
+* Two detail modes on read tools that accept `detail` (`list_cases`, `get_case`, `list_case_messages`, `list_kb_articles`, `get_kb_article`): `concise` (default) and `detailed` (adds custom fields, labels, rating, HTML content, embedded messages). Other read tools do not accept `detail`.
 * Input validation before any API call; OmniDesk errors are classified (auth, not found, validation, rate limit, upstream) into model-facing messages.
 * Per-tool Prometheus metrics (`mcp_tool_calls_total`, `mcp_tool_duration_seconds`) served at `/metrics`.
 * Health endpoints and generated OpenAPI docs on the same HTTP server.
@@ -102,7 +102,7 @@ Follow these steps to run the service locally.
   ```sh
   golangci-lint version
   ```
-* `swag` CLI for docs generation (optional)
+* `swag` CLI for docs generation (optional for building, required to run `make fmt`, which invokes `go generate`)
   ```sh
   go install github.com/swaggo/swag/cmd/swag@latest
   ```
