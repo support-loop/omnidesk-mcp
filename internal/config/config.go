@@ -6,7 +6,6 @@ import (
 	"time"
 
 	"github.com/go-core-fx/config"
-	"github.com/go-core-fx/telegofx"
 )
 
 type http struct {
@@ -21,13 +20,6 @@ type openAPIConfig struct {
 	Enabled    bool   `koanf:"enabled"`
 	PublicHost string `koanf:"public_host"`
 	PublicPath string `koanf:"public_path"`
-}
-
-type telegramConfig struct {
-	Token    string        `koanf:"token"`
-	ProxyURL string        `koanf:"proxy_url"`
-	Timeout  time.Duration `koanf:"timeout"`
-	Mode     telegofx.Mode `koanf:"mode"`
 }
 
 type httpClientConfig struct {
@@ -46,14 +38,6 @@ type httpClientTLSConfig struct {
 	RootCAReplaceSystem bool   `koanf:"root_ca_replace_system"`
 }
 
-type databaseConfig struct {
-	URL             string        `koanf:"url"`
-	ConnMaxIdleTime time.Duration `koanf:"conn_max_idle_time"`
-	ConnMaxLifetime time.Duration `koanf:"conn_max_lifetime"`
-	MaxOpenConns    int           `koanf:"max_open_conns"`
-	MaxIdleConns    int           `koanf:"max_idle_conns"`
-}
-
 type cacheConfig struct {
 	URL           string        `koanf:"url"`
 	SweepInterval time.Duration `koanf:"sweep_interval"`
@@ -63,18 +47,27 @@ type exampleConfig struct {
 	Example string `koanf:"example"`
 }
 
+// omnideskConfig is the raw form of omnidesk.Config, structured like
+// telegramConfig and mapped to the module-owned type by config.Module.
+// Values are secrets and are never logged.
+type omnideskConfig struct {
+	Domain     string `koanf:"domain"`
+	StaffEmail string `koanf:"staff_email"`
+	APIKey     string `koanf:"api_key"`
+}
+
+// Config is the raw application configuration loaded from env and optional YAML.
 type Config struct {
 	HTTP       http             `koanf:"http"`
 	HTTPClient httpClientConfig `koanf:"http_client"`
-	Telegram   telegramConfig   `koanf:"telegram"`
-	Database   databaseConfig   `koanf:"database"`
 	Cache      cacheConfig      `koanf:"cache"`
+
+	OmniDesk omnideskConfig `koanf:"omnidesk"`
 
 	Example exampleConfig `koanf:"example"`
 }
 
 func Default() Config {
-	//nolint:gosec // default values
 	return Config{
 		HTTP: http{
 			Address:     "127.0.0.1:3000",
@@ -85,12 +78,6 @@ func Default() Config {
 				PublicHost: "",
 				PublicPath: "",
 			},
-		},
-		Telegram: telegramConfig{
-			Token:    "",
-			ProxyURL: "",
-			Timeout:  time.Minute,
-			Mode:     telegofx.ModePolling,
 		},
 		HTTPClient: httpClientConfig{
 			ProxyURL:            "",
@@ -105,17 +92,16 @@ func Default() Config {
 				RootCAReplaceSystem: false,
 			},
 		},
-		Database: databaseConfig{
-			URL:             "mariadb://example:example@127.0.0.1:3306/example?charset=utf8mb4&parseTime=True&loc=UTC",
-			ConnMaxIdleTime: 0,
-			ConnMaxLifetime: 0,
-			MaxOpenConns:    0,
-			MaxIdleConns:    0,
-		},
 
 		Cache: cacheConfig{
 			URL:           "memory://",
 			SweepInterval: time.Minute,
+		},
+
+		OmniDesk: omnideskConfig{
+			Domain:     "",
+			StaffEmail: "",
+			APIKey:     "",
 		},
 
 		Example: exampleConfig{
